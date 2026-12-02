@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="hy"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIP — Ադմին</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a2e1f;color:#fff;font-family:Arial,sans-serif;font-size:14px;overflow-x:hidden}
+header{background:#071f15;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{color:#d4af37;font-size:18px}header small{font-size:11px;line-height:1.3;display:block}
+.wrap{display:flex;min-height:calc(100vh - 52px)}
+nav{width:210px;background:#071f15;padding:10px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;margin:4px 0;padding:11px;background:#123f2a;color:#fff;border:1px solid #d4af37;border-radius:8px;cursor:pointer;font-size:15px}
+nav button.on{background:#d4af37;color:#000;font-weight:bold}
+main{flex:1;padding:14px;min-width:0}
+.card{background:#123f2a;border:1px solid #d4af37;border-radius:10px;padding:12px;margin-bottom:12px;overflow:hidden}
+h2{color:#d4af37;margin:0 0 10px;font-size:19px}
+input,select{width:100%;max-width:100%;padding:10px;margin:5px 0;background:#0a2e1f;color:#fff;border:1px solid #d4af37;border-radius:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{background:#a8862a;color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;flex:1 1 auto;white-space:nowrap}
+.btn2{background:#444;padding:8px 10px;flex:none}
+.tablebox{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;margin-top:10px;min-width:520px}th,td{border:1px solid #d4af37;padding:8px;text-align:left;font-size:13px;white-space:nowrap}
+th{background:#a8862a}
+#login{max-width:360px;margin:60px auto;text-align:center;background:#123f2a;border:1px solid #d4af37;border-radius:12px;padding:20px}
+#app{display:none}
+@media(max-width:700px){
+.wrap{display:block}
+nav{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+nav button{margin:0;padding:10px 6px;font-size:14px;text-align:center}
+main{padding:10px}
+.card{padding:10px}
+header small{font-size:10px}
+.btn{font-size:13px;padding:10px 6px}
+}
+@media print{header,nav,.no-print{display:none!important}body{background:#fff;color:#000}main{padding:0}.card{border:1px solid #000}th{background:#ddd;color:#000}}
+</style></head><body>
+<div id="login"><h2 style="color:#d4af37">TRIP — ԻՆՏԵԼԵԿՏՈՒԱԼ ՍՊՈՐՏԱՅԻՆ ՊՈԿԵՐԻ ԱԿՈՒՄԲ</h2><p>Մուտք ադմինի համար</p><input id="pin" type="password" placeholder="PIN: 1234"><br><button class="btn" onclick="login()">Մուտք</button><p id="err" style="color:#ff9a9a"></p></div>
+<div id="app"><header><div><b>TRIP</b><small>ԻՆՏԵԼԵԿՏՈՒԱԼ ՍՊՈՐՏԱՅԻՆ ՊՈԿԵՐԻ ԱԿՈՒՄԲ</small></div><button class="btn" style="flex:none" onclick="logout()">Ելք</button></header>
+<div class="wrap"><nav id="menu"></nav><main id="main"></main></div></div>
+<script>
+const ROLES=["Դիլեր","Ադմինիստրատոր","Գանձապահ","Մատուցողուհի","Սպասուհի","Պահակ","Մենեջեր","TD","Խաղացողներ","Բարմեն","Տոմսեր","Զանգեր"];
+let cur=ROLES[0], editIdx=-1;
+function login(){if(document.getElementById('pin').value==='1234'){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';buildMenu();show(cur);}else document.getElementById('err').textContent='Սխալ PIN';}
+function logout(){location.reload();}
+function buildMenu(){document.getElementById('menu').innerHTML=ROLES.map(r=>`<button class="${r===cur?'on':''}" onclick="show('${r}')">${r}</button>`).join('');}
+function load(k){try{return JSON.parse(localStorage.getItem('trip_'+k)||'[]')}catch(e){return[]}}
+function save(k,v){localStorage.setItem('trip_'+k,JSON.stringify(v));}
+function show(role){cur=role;buildMenu();editIdx=-1;
+let isTicket=role==='Տոմսեր',isCall=role==='Զանգեր';
+let fields=isTicket?`<input id="f1" placeholder="Տոմսի համար"><input id="f2" placeholder="Խաղացողի անուն"><input id="f3" type="date"><select id="f4"><option>Տրված</option><option>Օգտագործված</option></select>`
+:isCall?`<input id="f1" placeholder="Ով զանգեց"><input id="f2" placeholder="Հեռախոս"><input id="f3" type="date"><input id="f4" placeholder="Նշում / հետզանգ">`
+:`<input id="f1" placeholder="Անուն Ազգանուն"><input id="f2" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="f3"><option>Ցերեկ</option><option>Երեկո</option></select><input id="f4" placeholder="Նշում">`;
+let h1=isTicket?'Տոմսի համար':isCall?'Ով զանգեց':'Անուն',h2=isTicket?'Խաղացող':isCall?'Հեռախոս':'Ամսաթիվ',h3=isTicket?'Ամսաթիվ':isCall?'Ամսաթիվ':'Հերթափոխ',h4=isTicket?'Կարգավիճակ':isCall?'Նշում':'Նշում';
+document.getElementById('main').innerHTML=`<div class="card"><h2>${role}</h2>${fields}<div class="no-print btns"><button class="btn" onclick="addItem()">${editIdx>=0?'Պահպանել փոփոխությունը':'+ Ավելացնել'}</button><button class="btn" onclick="exportExcel()">⬇ Excel</button><button class="btn" onclick="exportWord()">⬇ Word</button><button class="btn" onclick="window.print()">🖨 Տպել</button></div>
+<div class="tablebox"><table><tr><th>${h1}</th><th>${h2}</th><th>${h3}</th><th>${h4}</th><th class="no-print">Գործողություն</th></tr><tbody id="rows"></tbody></table></div></div>`;
+render();}
+function render(){let a=load(cur);document.getElementById('rows').innerHTML=a.map((x,i)=>`<tr><td>${x[0]||''}</td><td>${x[1]||''}</td><td>${x[2]||''}</td><td>${x[3]||''}</td><td class="no-print"><button class="btn btn2" onclick="editItem(${i})">✏ Փոփոխել</button><button class="btn btn2" onclick="delItem(${i})">🗑 Ջնջել</button></td></tr>`).join('')||'<tr><td colspan="5">Դեռ գրառում չկա</td></tr>';}
+function addItem(){let v=[f1.value.trim(),f2.value,f3.value,f4.value.trim()];if(!v[0])return alert('Լրացրեք առաջին դաշտը');let a=load(cur);if(editIdx>=0){a[editIdx]=v;editIdx=-1;}else a.push(v);save(cur,a);show(cur);}
+function editItem(i){let a=load(cur);editIdx=i;show(cur);setTimeout(()=>{f1.value=a[i][0];f2.value=a[i][1];f3.value=a[i][2];f4.value=a[i][3];f1.focus();},50);}
+function delItem(i){if(confirm('Ջնջե՞լ')){let a=load(cur);a.splice(i,1);save(cur,a);render();}}
+function exportExcel(){let a=load(cur);let csv='\uFEFF'+cur+'\n'+a.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');let b=new Blob([csv],{type:'text/csv'});let u=URL.createObjectURL(b);let l=document.createElement('a');l.href=u;l.download=cur+'.csv';l.click();}
+function exportWord(){let a=load(cur);let html=`<html><head><meta charset="utf-8"><title>${cur}</title></head><body><h2>${cur} — TRIP</h2><table border="1" cellpadding="8"><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr>${a.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></body></html>`;let b=new Blob([html],{type:'application/msword'});let u=URL.createObjectURL(b);let l=document.createElement('a');l.href=u;l.download=cur+'.doc';l.click();}
+</script></body></html>
