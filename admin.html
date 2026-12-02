@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIP — Ադմինիստրատոր</title>
+<style>
+body{background:#0b2e1f;color:#fff;font-family:Arial,sans-serif;margin:0;padding:16px}
+h1{color:#d4af37;margin:0;font-size:26px}
+.small{font-size:13px;opacity:.8}
+.card{background:#123f2b;border:1px solid #d4af37;border-radius:12px;padding:14px;margin:14px 0}
+input,select,button{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #d4af37;box-sizing:border-box;font-size:16px}
+input,select{background:#0b2e1f;color:#fff}
+button{background:#8a6d1f;color:#fff;font-weight:bold;border:0}
+button.ghost{background:transparent}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #2f5d45;padding:8px;text-align:left}
+.hidden{display:none}
+.top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="top"><h1>TD TRIP</h1><button id="logoutBtn" class="hidden" style="width:auto" onclick="logout()">Ելք</button></div>
+<div class="small">TRIP — ԻՆՏԵԼԵԿՏՈՒԱԼ ՍՊՈՐՏԱՅԻՆ ՊՈԿԵՐԻ ԱԿՈՒՄԲ</div>
+<div id="login" class="card">
+<h2 style="color:#d4af37">Մուտք</h2>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN: 1234">
+<button onclick="login()">Մտնել</button>
+<div id="err" style="color:#ff9a9a"></div>
+</div>
+<div id="app" class="hidden">
+<div class="card">
+<h2 style="color:#d4af37">Ակումբի աշխատակիցներ գրաֆիկ</h2>
+<input id="sName" placeholder="Անուն">
+<select id="sRole"><option>Դիլեր</option><option>Ադմինիստրատոր</option><option>Գանձապահ</option></select>
+<input id="sDate" type="date">
+<select id="sShift"><option>Ցերեկ</option><option>Երեկո</option></select>
+<button onclick="addStaff()">+ Ավելացնել գրաֆիկ</button>
+<table><thead><tr><th>Ամսաթիվ</th><th>Անուն</th><th>Դեր</th><th>Հերթ</th><th></th></tr></thead><tbody id="staff"></tbody></table>
+</div>
+<div class="card">
+<h2 style="color:#d4af37">Տոմսեր</h2>
+<input id="tkNum" placeholder="Տոմսի համար">
+<input id="tkName" placeholder="Խաղացողի անուն">
+<input id="tkDate" type="date">
+<select id="tkStatus"><option>Տրված</option><option>Օգտագործված</option></select>
+<button onclick="addTicket()">+ Ավելացնել տոմս</button>
+<table><thead><tr><th>№</th><th>Ամսաթիվ</th><th>Անուն</th><th>Կարգավիճակ</th><th></th></tr></thead><tbody id="tickets"></tbody></table>
+</div>
+<div class="card">
+<h2 style="color:#d4af37">Զանգեր</h2>
+<input id="cName" placeholder="Ով է զանգել">
+<input id="cPhone" placeholder="Հեռախոս">
+<input id="cDate" type="date">
+<input id="cNote" placeholder="Ինչ է ուզել / զանգահարել">
+<button onclick="addCall()">+ Ավելացնել զանգ</button>
+<table><thead><tr><th>Ամսաթիվ</th><th>Անուն</th><th>Հեռախոս</th><th>Նշում</th><th></th></tr></thead><tbody id="calls"></tbody></table>
+<button class="ghost" onclick="clearAll()">Ջնջել բոլորը</button>
+</div>
+</div>
+<script>
+let staff=JSON.parse(localStorage.getItem('trip_staff')||'[]');
+let tickets=JSON.parse(localStorage.getItem('trip_tickets')||'[]');
+let calls=JSON.parse(localStorage.getItem('trip_calls')||'[]');
+function save(){localStorage.setItem('trip_staff',JSON.stringify(staff));localStorage.setItem('trip_tickets',JSON.stringify(tickets));localStorage.setItem('trip_calls',JSON.stringify(calls));render();}
+function login(){if(document.getElementById('pin').value==='1234'){localStorage.setItem('trip_admin','1');document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');render();}else{document.getElementById('err').textContent='Սխալ PIN';}}
+function logout(){localStorage.removeItem('trip_admin');location.reload();}
+function addStaff(){let n=document.getElementById('sName').value.trim();if(!n)return alert('Գրիր անուն');staff.push({name:n,role:document.getElementById('sRole').value,date:document.getElementById('sDate').value,shift:document.getElementById('sShift').value});save();}
+function addTicket(){let n=document.getElementById('tkNum').value.trim();if(!n)return alert('Գրիր տոմսի համար');tickets.push({num:n,name:document.getElementById('tkName').value,date:document.getElementById('tkDate').value,status:document.getElementById('tkStatus').value});save();}
+function addCall(){let n=document.getElementById('cName').value.trim();if(!n)return alert('Գրիր ով է զանգել');calls.push({name:n,phone:document.getElementById('cPhone').value,date:document.getElementById('cDate').value,note:document.getElementById('cNote').value});save();}
+function delArr(a,i){if(confirm('Ջնջե՞լ')){a.splice(i,1);save();}}
+function render(){
+document.getElementById('staff').innerHTML=staff.map((s,i)=>`<tr><td>${s.date}</td><td>${s.name}</td><td>${s.role}</td><td>${s.shift}</td><td><button onclick="delArr(staff,${i})">Ջնջել</button></td></tr>`).join('')||'<tr><td colspan=5>Գրաֆիկը դատարկ է</td></tr>';
+document.getElementById('tickets').innerHTML=tickets.map((t,i)=>`<tr><td>${t.num}</td><td>${t.date}</td><td>${t.name}</td><td>${t.status}</td><td><button onclick="delArr(tickets,${i})">Ջնջել</button></td></tr>`).join('')||'<tr><td colspan=5>Տոմսեր չկան</td></tr>';
+document.getElementById('calls').innerHTML=calls.map((c,i)=>`<tr><td>${c.date}</td><td>${c.name}</td><td>${c.phone}</td><td>${c.note}</td><td><button onclick="delArr(calls,${i})">Ջնջել</button></td></tr>`).join('')||'<tr><td colspan=5>Զանգեր չկան</td></tr>';
+}
+function clearAll(){if(confirm('Ջնջե՞լ բոլորը')){staff=[];tickets=[];calls=[];save();}}
+if(localStorage.getItem('trip_admin')==='1'){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logoutBtn').classList.remove('hidden');render();}
+</script>
+</body>
+</html>
