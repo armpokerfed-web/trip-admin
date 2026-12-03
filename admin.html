@@ -36,7 +36,7 @@ header small{font-size:10px}
 <div id="app"><header><div><b>TRIP</b><small>ԻՆՏԵԼԵԿՏՈՒԱԼ ՍՊՈՐՏԱՅԻՆ ՊՈԿԵՐԻ ԱԿՈՒՄԲ</small></div><button class="btn" style="flex:none" onclick="logout()">Ելք</button></header>
 <div class="wrap"><nav id="menu"></nav><main id="main"></main></div></div>
 <script>
-const ROLES=["Դիլեր","Ադմինիստրատոր","Գանձապահ","Մատուցողուհի","Սպասուհի","Պահակ","Մենեջեր","TD","Խաղացողներ","Բարմեն","Տոմսեր","Զանգեր"];
+const ROLES=["Դիլեր","Ադմինիստրատոր","Գանձապահ","Մատուցողուհի","Մենեջեր","Խաղացողներ","Բարմեն","Տոմսեր","Զանգեր"];
 let cur=ROLES[0], editIdx=-1;
 function login(){if(document.getElementById('pin').value==='1234'){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';buildMenu();show(cur);}else document.getElementById('err').textContent='Սխալ PIN';}
 function logout(){location.reload();}
