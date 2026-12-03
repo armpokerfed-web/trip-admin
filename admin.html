@@ -58,4 +58,9 @@ function editItem(i){let a=load(cur);editIdx=i;show(cur);setTimeout(()=>{f1.valu
 function delItem(i){if(confirm('Ջնջե՞լ')){let a=load(cur);a.splice(i,1);save(cur,a);render();}}
 function exportExcel(){let a=load(cur);let csv='\uFEFF'+cur+'\n'+a.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');let b=new Blob([csv],{type:'text/csv'});let u=URL.createObjectURL(b);let l=document.createElement('a');l.href=u;l.download=cur+'.csv';l.click();}
 function exportWord(){let a=load(cur);let html=`<html><head><meta charset="utf-8"><title>${cur}</title></head><body><h2>${cur} — TRIP</h2><table border="1" cellpadding="8"><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr>${a.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></body></html>`;let b=new Blob([html],{type:'application/msword'});let u=URL.createObjectURL(b);let l=document.createElement('a');l.href=u;l.download=cur+'.doc';l.click();}
+const _oldEdit = editItem;
+editItem = function(i){
+  _oldEdit(i);
+  editIdx = i;
+};
 </script></body></html>
